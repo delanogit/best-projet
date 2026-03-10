@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IJEKI-AI SARL — Paramètres</title>
+  <link rel="icon" type="image/png" href="assets/images/logo_light.png">
+  <link rel="stylesheet" href="paramètre.css">
+</head>
+<body>
+
+  <div class="sidebar" id="sidebar"></div>
+
+  <div class="main-content">
+    <div class="topbar" id="topbar"></div>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h2>Paramètres</h2>
+          <p>Personnalisez votre application et gérez les utilisateurs</p>
+        </div>
+      </div>
+
+
+      <!-- Liens de navigation rapide -->
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+        <a href="tableau de bord.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dbeafe';this.style.color='#1e4fa0'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">📊 Tableau de bord</a>
+        <a href="interventions.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dbeafe';this.style.color='#1e4fa0'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">🔧 Interventions</a>
+        <a href="techniciens.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dcfce7';this.style.color='#16a34a'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">👷 Techniciens</a>
+        <a href="clients.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#fed7aa';this.style.color='#c2560f'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">🏢 Clients</a>
+        <a href="rapports.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#e0e7ff';this.style.color='#4338ca'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">📈 Rapports</a>
+        <a href="paramètre.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#e0e7ff';this.style.color='#4338ca'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">📈 paramètre</a>
+        
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('company', this)">🏢 Entreprise</button>
+        <button class="tab-btn" onclick="switchTab('users', this)">👥 Utilisateurs</button>
+        <button class="tab-btn" onclick="switchTab('password', this)">🔒 Mot de passe</button>
+        <button class="tab-btn" onclick="switchTab('data', this)">💾 Données</button>
+      </div>
+
+      <!-- COMPANY SETTINGS -->
+      <div class="tab-panel active" id="tab-company">
+        <div class="grid-half">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Informations de l'entreprise</span></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Nom de l'entreprise</label>
+                <input type="text" class="form-control" id="sCompanyName" placeholder="IJEKI-AI SARL">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Slogan / Tagline</label>
+                <input type="text" class="form-control" id="sTagline" placeholder="Solutions IA & Techniques">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email de contact</label>
+                <input type="email" class="form-control" id="sEmail" placeholder="contact@entreprise.com">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Téléphone</label>
+                <input type="text" class="form-control" id="sPhone" placeholder="+33 1 23 45 67 89">
+              </div>
+              <button class="btn btn-orange" onclick="saveCompany()">💾 Sauvegarder</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Apparence & Couleurs</span></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Couleur principale</label>
+                <div style="display:flex;gap:10px;align-items:center">
+                  <input type="color" id="sPrimaryColor" value="#1e4fa0" style="width:48px;height:36px;border-radius:8px;border:1.5px solid #e2e8f0;cursor:pointer">
+                  <span id="sPrimaryHex" style="font-size:13px;color:#64748b;font-family:monospace">#1e4fa0</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Couleur d'accent</label>
+                <div style="display:flex;gap:10px;align-items:center">
+                  <input type="color" id="sAccentColor" value="#f97316" style="width:48px;height:36px;border-radius:8px;border:1.5px solid #e2e8f0;cursor:pointer">
+                  <span id="sAccentHex" style="font-size:13px;color:#64748b;font-family:monospace">#f97316</span>
+                </div>
+              </div>
+              <div style="padding:16px;border-radius:10px;border:1.5px solid #e2e8f0;margin-bottom:18px">
+                <div style="font-size:12px;font-weight:600;color:#64748b;margin-bottom:10px">Aperçu</div>
+                <div id="colorPreview" style="display:flex;gap:8px;flex-wrap:wrap">
+                  <div id="previewPrimary" style="height:40px;border-radius:8px;flex:1;background:#1e4fa0"></div>
+                  <div id="previewAccent" style="height:40px;border-radius:8px;flex:1;background:#f97316"></div>
+                  <div style="height:40px;border-radius:8px;flex:1;background:white;border:1.5px solid #e2e8f0"></div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Thème prédéfini</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+`
+                    <button class="btn btn-outline btn-sm" onclick="applyTheme('${p}','${a}')" style="font-size:11px">
+                      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${p};margin-right:4px"></span>
+                      ${label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <button class="btn btn-orange" onclick="saveAppearance()">💾 Appliquer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="tab-panel" id="tab-users">
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header">
+            <span class="card-title">Gestion des utilisateurs</span>
+            <button class="btn btn-orange btn-sm" onclick="openUserModal()">+ Ajouter</button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr><th>Utilisateur</th><th>Identifiant</th><th>Rôle</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="usersTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASSWORD -->
+      <div class="tab-panel" id="tab-password">
+        <div class="card" style="max-width:480px">
+          <div class="card-header"><span class="card-title">Changer le mot de passe</span></div>
+          <div class="card-body">
+            <div class="form-group">
+              <label class="form-label">Mot de passe actuel</label>
+              <input type="password" class="form-control" id="pCurrent" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nouveau mot de passe</label>
+              <input type="password" class="form-control" id="pNew" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirmer le nouveau mot de passe</label>
+              <input type="password" class="form-control" id="pConfirm" placeholder="••••••••">
+            </div>
+            <div id="pwAlert" style="display:none" class="alert"></div>
+            <button class="btn btn-orange" onclick="changePassword()">🔒 Changer le mot de passe</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DATA -->
+      <div class="tab-panel" id="tab-data">
+        <div class="grid-half">
+          <div class="card">
+            <div class="card-header"><span class="card-title">💾 Sauvegarde des données</span></div>
+            <div class="card-body">
+              <p style="font-size:14px;color:#64748b;margin-bottom:18px">Exportez toutes vos données en format JSON pour sauvegarde.</p>
+              <button class="btn btn-primary" onclick="exportData()">⬇️ Exporter les données</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">🔄 Réinitialisation</span></div>
+            <div class="card-body">
+              <div class="alert alert-warning" style="margin-bottom:16px">⚠️ Cette action supprimera toutes vos données et réinitialisera l'application aux données de démonstration.</div>
+              <button class="btn btn-danger" onclick="resetData()">🗑 Réinitialiser les données</button>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <div class="card-header"><span class="card-title">📊 Informations système</span></div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px" id="sysInfo"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL USER -->
+  <div class="modal-overlay" id="userModal">
+    <div class="modal-box" style="max-width:440px">
+      <div class="modal-header">
+        <div class="modal-title" id="userModalTitle">Nouvel utilisateur</div>
+        <button class="modal-close" onclick="closeUserModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="uEditId">
+        <div class="form-group">
+          <label class="form-label">Nom complet *</label>
+          <input type="text" class="form-control" id="uName">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Identifiant *</label>
+          <input type="text" class="form-control" id="uUsername">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe *</label>
+          <input type="password" class="form-control" id="uPassword" placeholder="••••••••">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rôle</label>
+          <select class="form-control form-select" id="uRole">
+            <option value="admin">Administrateur</option>
+            <option value="responsable">Responsable</option>
+            <option value="superviseur">Superviseur</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeUserModal()">Annuler</button>
+        <button class="btn btn-orange" onclick="saveUser()">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="paramètre.js"></script>
+  <script>
+    const user = requireAuth();
+    document.getElementById('sidebar').innerHTML = renderSidebar('paramètre');
+    document.getElementById('topbar').innerHTML = renderTopbar('Paramètre');
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
+    }
+
+    // Load settings
+    function loadSettings() {
+      const s = Store.get('paramètre') || {};
+      document.getElementById('sCompanyName').value = s.companyName || '';
+      document.getElementById('sTagline').value = s.companyTagline || '';
+      document.getElementById('sEmail').value = s.email || '';
+      document.getElementById('sPhone').value = s.phone || '';
+      document.getElementById('sPrimaryColor').value = s.primaryColor || '#1e4fa0';
+      document.getElementById('sAccentColor').value = s.accentColor || '#f97316';
+      document.getElementById('sPrimaryHex').textContent = s.primaryColor || '#1e4fa0';
+      document.getElementById('sAccentHex').textContent = s.accentColor || '#f97316';
+      document.getElementById('previewPrimary').style.background = s.primaryColor || '#1e4fa0';
+      document.getElementById('previewAccent').style.background = s.accentColor || '#f97316';
+    }
+
+    document.getElementById('sPrimaryColor').addEventListener('input', function() {
+      document.getElementById('sPrimaryHex').textContent = this.value;
+      document.getElementById('previewPrimary').style.background = this.value;
+    });
+
+    document.getElementById('sAccentColor').addEventListener('input', function() {
+      document.getElementById('sAccentHex').textContent = this.value;
+      document.getElementById('previewAccent').style.background = this.value;
+    });
+
+    function applyTheme(primary, accent) {
+      document.getElementById('sPrimaryColor').value = primary;
+      document.getElementById('sAccentColor').value = accent;
+      document.getElementById('sPrimaryHex').textContent = primary;
+      document.getElementById('sAccentHex').textContent = accent;
+      document.getElementById('previewPrimary').style.background = primary;
+      document.getElementById('previewAccent').style.background = accent;
+    }
+
+    function saveCompany() {
+      const s = Store.get('paramètre') || {};
+      s.companyName = document.getElementById('sCompanyName').value.trim();
+      s.companyTagline = document.getElementById('sTagline').value.trim();
+      s.email = document.getElementById('sEmail').value.trim();
+      s.phone = document.getElementById('sPhone').value.trim();
+      Store.set('paramètre', s);
+      toast('Informations sauvegardées ✓');
+    }
+
+    function saveAppearance() {
+      const s = Store.get('paramètre') || {};
+      s.primaryColor = document.getElementById('sPrimaryColor').value;
+      s.accentColor = document.getElementById('sAccentColor').value;
+      Store.set('paramètre', s);
+      toast('Apparence mise à jour ✓');
+    }
+
+    // USERS
+    function renderUsers() {
+      const users = Store.get('users') || [];
+      const roleColors = { admin: { bg: 'var(--blue-pale)', color: 'var(--blue-mid)' }, responsable: { bg: '#dcfce7', color: '#166534' }, superviseur: { bg: 'var(--orange-light)', color: 'var(--orange-dark)' } };
+      const roleLabels = { admin: 'Administrateur', responsable: 'Responsable', superviseur: 'Superviseur' };
+      document.getElementById('usersTable').innerHTML = users.map(u => `
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="background:var(--blue-mid);font-size:12px">${u.name.split(' ').map(n=>n[0]).join('').substring(0,2)}</div>
+              <span style="font-weight:600">${u.name}</span>
+            </div>
+          </td>
+          <td><code style="background:#f1f5f9;padding:2px 8px;border-radius:4px;font-size:13px">${u.username}</code></td>
+          <td>
+            <span style="background:${roleColors[u.role]?.bg};color:${roleColors[u.role]?.color};padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700">
+              ${roleLabels[u.role] || u.role}
+            </span>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-outline btn-sm" onclick="editUser(${u.id})">✏️</button>
+              ${u.id !== user.id ? `<button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none" onclick="deleteUser(${u.id})">🗑</button>` : '<span style="font-size:11px;color:#94a3b8">(vous)</span>'}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openUserModal() {
+      document.getElementById('uEditId').value = '';
+      document.getElementById('uName').value = '';
+      document.getElementById('uUsername').value = '';
+      document.getElementById('uPassword').value = '';
+      document.getElementById('uRole').value = 'responsable';
+      document.getElementById('userModalTitle').textContent = 'Nouvel utilisateur';
+      document.getElementById('userModal').classList.add('show');
+    }
+
+    function editUser(id) {
+      const u = (Store.get('users') || []).find(x => x.id === id);
+      if (!u) return;
+      document.getElementById('uEditId').value = id;
+      document.getElementById('uName').value = u.name;
+      document.getElementById('uUsername').value = u.username;
+      document.getElementById('uPassword').value = '';
+      document.getElementById('uRole').value = u.role;
+      document.getElementById('userModalTitle').textContent = 'Modifier l\'utilisateur';
+      document.getElementById('userModal').classList.add('show');
+    }
+
+    function closeUserModal() { document.getElementById('userModal').classList.remove('show'); }
+
+    function saveUser() {
+      const name = document.getElementById('uName').value.trim();
+      const username = document.getElementById('uUsername').value.trim();
+      const password = document.getElementById('uPassword').value;
+      if (!name || !username) { toast('Champs requis manquants', 'error'); return; }
+
+      const users = Store.get('users') || [];
+      const editId = parseInt(document.getElementById('uEditId').value);
+
+      if (editId) {
+        const idx = users.findIndex(u => u.id === editId);
+        users[idx] = { ...users[idx], name, username, role: document.getElementById('uRole').value };
+        if (password) users[idx].password = password;
+        toast('Utilisateur mis à jour ✓');
+      } else {
+        if (!password) { toast('Mot de passe requis', 'error'); return; }
+        users.push({ id: nextId('users'), name, username, password, role: document.getElementById('uRole').value });
+        toast('Utilisateur ajouté ✓');
+      }
+
+      Store.set('users', users);
+      closeUserModal();
+      renderUsers();
+    }
+
+    function deleteUser(id) {
+      if (id === user.id) { toast('Impossible de supprimer votre propre compte', 'error'); return; }
+      Store.set('users', (Store.get('users') || []).filter(u => u.id !== id));
+      renderUsers();
+      toast('Utilisateur supprimé', 'info');
+    }
+
+    // PASSWORD
+    function changePassword() {
+      const current = document.getElementById('pCurrent').value;
+      const newPw = document.getElementById('pNew').value;
+      const confirm = document.getElementById('pConfirm').value;
+      const alertEl = document.getElementById('pwAlert');
+
+      const users = Store.get('users') || [];
+      const currentUser = users.find(u => u.id === user.id);
+
+      if (currentUser.password !== current) {
+        alertEl.className = 'alert alert-danger';
+        alertEl.innerHTML = '❌ Mot de passe actuel incorrect';
+        alertEl.style.display = 'flex';
+        return;
+      }
+      if (newPw.length < 6) {
+        alertEl.className = 'alert alert-warning';
+        alertEl.innerHTML = '⚠️ Le nouveau mot de passe doit faire au moins 6 caractères';
+        alertEl.style.display = 'flex';
+        return;
+      }
+      if (newPw !== confirm) {
+        alertEl.className = 'alert alert-danger';
+        alertEl.innerHTML = '❌ Les mots de passe ne correspondent pas';
+        alertEl.style.display = 'flex';
+        return;
+      }
+
+      const idx = users.findIndex(u => u.id === user.id);
+      users[idx].password = newPw;
+      Store.set('users', users);
+      alertEl.className = 'alert alert-success';
+      alertEl.innerHTML = '✅ Mot de passe modifié avec succès';
+      alertEl.style.display = 'flex';
+      document.getElementById('pCurrent').value = '';
+      document.getElementById('pNew').value = '';
+      document.getElementById('pConfirm').value = '';
+    }
+
+    // DATA
+    function exportData() {
+      const data = {
+        interventions: Store.get('interventions'),
+        techniciens: Store.get('techniciens'),
+        clients: Store.get('clients'),
+        settings: Store.get('settings'),
+        exportDate: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ijeki-backup-${new Date().toLocaleDateString('fr-FR').replace(/\//g, '-')}.json`;
+      a.click();
+      toast('Données exportées ✓');
+    }
+
+    function resetData() {
+      if (confirm('Êtes-vous sûr de vouloir réinitialiser toutes les données ? Cette action est irréversible.')) {
+        localStorage.removeItem('ijeki_initialized');
+        localStorage.removeItem('ijeki_interventions');
+        localStorage.removeItem('ijeki_techniciens');
+        localStorage.removeItem('ijeki_clients');
+        localStorage.removeItem('ijeki_paramètre');
+        localStorage.removeItem('ijeki_notifications');
+        toast('Données réinitialisées. Rechargement...', 'info');
+        setTimeout(() => window.location.reload(), 1500);
+      }
+    }
+
+    function renderSysInfo() {
+      const inters = (Store.get('interventions') || []).length;
+      const techs = (Store.get('techniciens') || []).length;
+      const clients = (Store.get('clients') || []).length;
+      const users = (Store.get('users') || []).length;
+      const infos = [
+        { label: 'Interventions', val: inters, icon: '🔧' },
+        { label: 'Techniciens', val: techs, icon: '👷' },
+        { label: 'Clients', val: clients, icon: '🏢' },
+        { label: 'Utilisateurs', val: users, icon: '👥' },
+        { label: 'Version', val: 'v1.0.0', icon: '📦' },
+        { label: 'Stockage', val: 'LocalStorage', icon: '💾' }
+      ];
+      document.getElementById('sysInfo').innerHTML = infos.map(i => `
+        <div style="background:var(--gray-50);border-radius:10px;padding:14px;border:1px solid var(--gray-200)">
+          <div style="font-size:22px;margin-bottom:6px">${i.icon}</div>
+          <div style="font-size:18px;font-weight:800;font-family:Syne,sans-serif;color:var(--blue-dark)">${i.val}</div>
+          <div style="font-size:11px;color:#94a3b8;font-weight:500">${i.label}</div>
+        </div>
+      `).join('');
+    }
+
+    loadSettings();
+    renderUsers();
+    renderSysInfo();
+  </script>
+</body>
+</html>

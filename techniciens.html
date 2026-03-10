@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IJEKI-AI SARL — Techniciens</title>
+  <link rel="icon" type="image/png" href="assets/images/logo_light.png">
+  <link rel="stylesheet" href="techniciens.css">
+</head>
+<body>
+
+  <div class="sidebar" id="sidebar"></div>
+
+  <div class="main-content">
+    <div class="topbar" id="topbar"></div>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h2>Gestion des techniciens</h2>
+          <p>Gérez votre équipe technique et leurs affectations</p>
+        </div>
+        <button class="btn btn-orange" onclick="openModal()">+ Ajouter un technicien</button>
+      </div>
+
+
+      <!-- Liens de navigation rapide -->
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+        <a href="dashboard.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dbeafe';this.style.color='#1e4fa0'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">📊 Tableau de bord</a>
+        <a href="interventions.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dbeafe';this.style.color='#1e4fa0'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">🔧 Interventions</a>
+        <a href="clients.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#fed7aa';this.style.color='#c2560f'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">🏢 Clients</a>
+        <a href="rapports.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dcfce7';this.style.color='#16a34a'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">📈 Rapports</a>
+      </div>
+
+      <!-- FILTRES -->
+      <div class="filter-row">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="form-control" placeholder="Rechercher un technicien..." id="searchInput" oninput="renderCards()">
+        </div>
+        <select class="form-control form-select" style="width:auto" id="filterStatut" onchange="renderCards()">
+          <option value="">Tous les statuts</option>
+          <option value="disponible">Disponible</option>
+          <option value="en mission">En mission</option>
+          <option value="congé">En congé</option>
+        </select>
+        <select class="form-control form-select" style="width:auto" id="filterSpecialite" onchange="renderCards()">
+          <option value="">Toutes spécialités</option>
+        </select>
+      </div>
+
+      <!-- CARDS -->
+      <div id="techGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px"></div>
+      <div id="emptyState" style="display:none" class="empty-state card">
+        <div class="empty-icon">👷</div>
+        <p>Aucun technicien trouvé</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADD/EDIT -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Nouveau technicien</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="techForm">
+          <input type="hidden" id="editId">
+          <div class="grid-cols-2">
+            <div class="form-group" style="grid-column:1/-1">
+              <label class="form-label">Nom complet *</label>
+              <input type="text" class="form-control" id="fNom" placeholder="Ex: Karim Benali">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email *</label>
+              <input type="email" class="form-control" id="fEmail" placeholder="email@exemple.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Téléphone</label>
+              <input type="text" class="form-control" id="fTelephone" placeholder="06 XX XX XX XX">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Spécialité *</label>
+              <input type="text" class="form-control" id="fSpecialite" placeholder="Ex: Électricité, Plomberie...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Statut</label>
+              <select class="form-control form-select" id="fStatut">
+                <option value="disponible">Disponible</option>
+                <option value="en mission">En mission</option>
+                <option value="congé">En congé</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal()">Annuler</button>
+        <button class="btn btn-orange" onclick="saveTechnicien()">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-box" style="max-width:600px">
+      <div class="modal-header">
+        <div class="modal-title">Fiche technicien</div>
+        <button class="modal-close" onclick="closeDetailModal()">✕</button>
+      </div>
+      <div class="modal-body" id="detailContent"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeDetailModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DELETE -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal-box" style="max-width:400px">
+      <div class="modal-header">
+        <div class="modal-title">Confirmer la suppression</div>
+        <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger" id="deleteAlert"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeDeleteModal()">Annuler</button>
+        <button class="btn btn-danger" id="deleteConfirmBtn" onclick="confirmDelete()">🗑 Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="techniciens.js"></script>
+  <script>
+    requireAuth();
+    document.getElementById('sidebar').innerHTML = renderSidebar('techniciens');
+    document.getElementById('topbar').innerHTML = renderTopbar('Techniciens');
+
+    let deleteId = null;
+
+    function getTechs() { return Store.get('techniciens') || []; }
+    function getInterventions() { return Store.get('interventions') || []; }
+
+    function populateSpecialiteFilter() {
+      const techs = getTechs();
+      const specs = [...new Set(techs.map(t => t.specialite))];
+      const sel = document.getElementById('filterSpecialite');
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">Toutes spécialités</option>' + specs.map(s => `<option value="${s}" ${cur === s ? 'selected' : ''}>${s}</option>`).join('');
+    }
+
+    const statusColors = { 'disponible': '#16a34a', 'en mission': '#f97316', 'congé': '#94a3b8' };
+    const statusBg = { 'disponible': '#dcfce7', 'en mission': '#fed7aa', 'congé': '#f1f5f9' };
+    const statusEmoji = { 'disponible': '✅', 'en mission': '🔧', 'congé': '🌴' };
+
+    function renderCards() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const filterStatut = document.getElementById('filterStatut').value;
+      const filterSpec = document.getElementById('filterSpecialite').value;
+
+      let items = getTechs().filter(t => {
+        const matchSearch = !search || t.nom.toLowerCase().includes(search) || t.specialite.toLowerCase().includes(search);
+        const matchStatut = !filterStatut || t.statut === filterStatut;
+        const matchSpec = !filterSpec || t.specialite === filterSpec;
+        return matchSearch && matchStatut && matchSpec;
+      });
+
+      const inters = getInterventions();
+      const container = document.getElementById('techGrid');
+      document.getElementById('emptyState').style.display = items.length === 0 ? 'block' : 'none';
+      container.style.display = items.length === 0 ? 'none' : 'grid';
+
+      container.innerHTML = items.map(t => {
+        const total = inters.filter(i => i.technicienId === t.id).length;
+        const active = inters.filter(i => i.technicienId === t.id && i.statut === 'en cours').length;
+        const done = inters.filter(i => i.technicienId === t.id && i.statut === 'terminée').length;
+        const initials = t.nom.split(' ').map(n => n[0]).join('').substring(0, 2);
+
+        return `
+          <div class="card fade-in" style="transition:box-shadow 0.2s,transform 0.2s">
+            <div style="padding:22px">
+              <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:16px">
+                <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--blue-mid),var(--blue-light));color:white;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;font-family:Syne,sans-serif;flex-shrink:0">${initials}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:700;font-size:15px;color:var(--blue-dark)">${t.nom}</div>
+                  <div style="font-size:12px;color:var(--orange);font-weight:600;margin-top:2px">🔨 ${t.specialite}</div>
+                  <div style="margin-top:8px">
+                    <span style="display:inline-flex;align-items:center;gap:5px;background:${statusBg[t.statut]};color:${statusColors[t.statut]};padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700">
+                      ${statusEmoji[t.statut]} ${t.statut}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">
+                ${[['Total', total, '#64748b'], ['Active', active, '#1e40af'], ['Done', done, '#166534']].map(([label, val, color]) => `
+                  <div style="background:#f8fafc;border-radius:8px;padding:10px;text-align:center">
+                    <div style="font-size:20px;font-weight:800;font-family:Syne,sans-serif;color:${color}">${val}</div>
+                    <div style="font-size:10px;color:#94a3b8;font-weight:500">${label}</div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div style="border-top:1px solid #f1f5f9;padding-top:14px">
+                <div style="font-size:12px;color:#94a3b8;margin-bottom:4px">📧 ${t.email}</div>
+                <div style="font-size:12px;color:#94a3b8">📞 ${t.telephone}</div>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid #f1f5f9;padding:12px 16px;display:flex;gap:8px;background:#f8fafc">
+              <button class="btn btn-outline btn-sm" onclick="openDetailModal(${t.id})" style="flex:1">👁 Détails</button>
+              <a href="interventions.html" class="btn btn-sm" style="background:var(--blue-pale);color:var(--blue-mid);border:none;text-decoration:none;" title="Voir les interventions">🔧</a>
+              <button class="btn btn-primary btn-sm" onclick="editTech(${t.id})">✏️</button>
+              <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none" onclick="promptDelete(${t.id},'${t.nom.replace(/'/g,"\\'")}')">🗑</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      populateSpecialiteFilter();
+    }
+
+    function openModal() {
+      document.getElementById('editId').value = '';
+      document.getElementById('techForm').reset();
+      document.getElementById('modalTitle').textContent = 'Nouveau technicien';
+      document.getElementById('modal').classList.add('show');
+    }
+
+    function editTech(id) {
+      const t = getTechs().find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('editId').value = id;
+      document.getElementById('fNom').value = t.nom;
+      document.getElementById('fEmail').value = t.email;
+      document.getElementById('fTelephone').value = t.telephone;
+      document.getElementById('fSpecialite').value = t.specialite;
+      document.getElementById('fStatut').value = t.statut;
+      document.getElementById('modalTitle').textContent = 'Modifier le technicien';
+      document.getElementById('modal').classList.add('show');
+    }
+
+    function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+    function saveTechnicien() {
+      const nom = document.getElementById('fNom').value.trim();
+      const email = document.getElementById('fEmail').value.trim();
+      const specialite = document.getElementById('fSpecialite').value.trim();
+      if (!nom || !email || !specialite) { toast('Champs requis manquants', 'error'); return; }
+
+      const techs = getTechs();
+      const editId = parseInt(document.getElementById('editId').value);
+      const initials = nom.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+      const data = {
+        nom,
+        email,
+        telephone: document.getElementById('fTelephone').value.trim(),
+        specialite,
+        statut: document.getElementById('fStatut').value,
+        avatar: initials
+      };
+
+      if (editId) {
+        const idx = techs.findIndex(t => t.id === editId);
+        techs[idx] = { ...techs[idx], ...data };
+        toast('Technicien mis à jour ✓');
+      } else {
+        data.id = nextId('techniciens');
+        techs.push(data);
+        toast('Technicien ajouté ✓');
+      }
+
+      Store.set('techniciens', techs);
+      closeModal();
+      renderCards();
+    }
+
+    function openDetailModal(id) {
+      const t = getTechs().find(x => x.id === id);
+      if (!t) return;
+      const inters = getInterventions().filter(i => i.technicienId === id);
+
+      document.getElementById('detailContent').innerHTML = `
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:22px;padding:16px;background:var(--blue-pale);border-radius:12px">
+          <div style="width:64px;height:64px;border-radius:16px;background:var(--blue-mid);color:white;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;font-family:Syne,sans-serif">${t.avatar}</div>
+          <div>
+            <div style="font-family:Syne,sans-serif;font-size:20px;font-weight:800;color:var(--blue-dark)">${t.nom}</div>
+            <div style="color:var(--orange);font-weight:600;margin-top:4px">${t.specialite}</div>
+            <div style="margin-top:8px"><span style="background:${statusBg[t.statut]};color:${statusColors[t.statut]};padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700">${statusEmoji[t.statut]} ${t.statut}</span></div>
+          </div>
+        </div>
+        <div style="margin-bottom:20px">
+          <div style="font-size:13px;color:#64748b;margin-bottom:6px">📧 ${t.email} &nbsp;|&nbsp; 📞 ${t.telephone}</div>
+        </div>
+        <div style="font-family:Syne,sans-serif;font-weight:700;font-size:14px;color:var(--blue-dark);margin-bottom:12px">Historique des interventions (${inters.length})</div>
+        ${inters.length === 0 ? '<p style="color:#94a3b8;font-size:13px">Aucune intervention assignée</p>' :
+          inters.map(i => `
+            <div style="padding:10px 14px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-weight:600;font-size:13px">${i.titre}</div>
+                <div style="font-size:11px;color:#94a3b8">${formatDate(i.date)} · ${getClientName(i.clientId)}</div>
+              </div>
+              ${statutBadge(i.statut)}
+            </div>
+          `).join('')}
+      `;
+      document.getElementById('detailModal').classList.add('show');
+    }
+
+    function closeDetailModal() { document.getElementById('detailModal').classList.remove('show'); }
+
+    function promptDelete(id, name) {
+      const inters = getInterventions();
+      const hasActive = inters.some(i => i.technicienId === id && (i.statut === 'en cours' || i.statut === 'en attente'));
+      deleteId = id;
+      const alert = document.getElementById('deleteAlert');
+      const btn = document.getElementById('deleteConfirmBtn');
+      if (hasActive) {
+        alert.className = 'alert alert-warning';
+        alert.innerHTML = `⚠️ <strong>${name}</strong> a des interventions en cours. Suppression impossible.`;
+        btn.disabled = true; btn.style.opacity = '0.5';
+      } else {
+        alert.className = 'alert alert-danger';
+        alert.innerHTML = `⚠️ Voulez-vous vraiment supprimer <strong>${name}</strong> ? Cette action est irréversible.`;
+        btn.disabled = false; btn.style.opacity = '1';
+      }
+      document.getElementById('deleteModal').classList.add('show');
+    }
+
+    function closeDeleteModal() { document.getElementById('deleteModal').classList.remove('show'); deleteId = null; }
+
+    function confirmDelete() {
+      if (!deleteId) return;
+      const techs = getTechs().filter(t => t.id !== deleteId);
+      Store.set('techniciens', techs);
+      closeDeleteModal();
+      renderCards();
+      toast('Technicien supprimé', 'info');
+    }
+
+    renderCards();
+  </script>
+</body>
+</html>

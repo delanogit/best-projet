@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IJEKI-AI SARL — Clients</title>
+  <link rel="icon" type="image/png" href="assets/images/logo_light.png">
+  <link rel="stylesheet" href="clients.css">
+</head>
+<body>
+
+  <div class="sidebar" id="sidebar"></div>
+
+  <div class="main-content">
+    <div class="topbar" id="topbar"></div>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h2>Gestion des clients</h2>
+          <p>Gérez votre portefeuille clients et leur historique</p>
+        </div>
+        <button class="btn btn-orange" onclick="openModal()">+ Nouveau client</button>
+      </div>
+
+
+      <!-- Liens de navigation rapide -->
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+        <a href="tableau de bord.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dbeafe';this.style.color='#1e4fa0'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">📊 Tableau de bord</a>
+        <a href="interventions.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dbeafe';this.style.color='#1e4fa0'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">🔧 Interventions</a>
+        <a href="techniciens.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dcfce7';this.style.color='#16a34a'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">👷 Techniciens</a>
+        <a href="clients.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#fed7aa';this.style.color='#c2560f'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">🏢 Clients</a>
+        <a href="rapports.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#e0e7ff';this.style.color='#4338ca'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">📈 Rapports</a>
+        <a href="paramètre.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#e0e7ff';this.style.color='#4338ca'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">📈 paramètre</a>
+        
+      </div>
+
+      <!-- FILTRES -->
+      <div class="filter-row">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="form-control" placeholder="Rechercher un client..." id="searchInput" oninput="renderTable()">
+        </div>
+        <select class="form-control form-select" style="width:auto" id="filterType" onchange="renderTable()">
+          <option value="">Tous les types</option>
+          <option value="entreprise">Entreprise</option>
+          <option value="particulier">Particulier</option>
+        </select>
+      </div>
+
+      <!-- TABLE -->
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Type</th>
+                <th>Email</th>
+                <th>Téléphone</th>
+                <th>Adresse</th>
+                <th>Interventions</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clientTable"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" style="display:none" class="empty-state">
+          <div class="empty-icon">🏢</div>
+          <p>Aucun client trouvé</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADD/EDIT -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Nouveau client</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="clientForm">
+          <input type="hidden" id="editId">
+          <div class="grid-cols-2">
+            <div class="form-group" style="grid-column:1/-1">
+              <label class="form-label">Nom / Raison sociale *</label>
+              <input type="text" class="form-control" id="fNom" placeholder="Ex: Entreprise ABC ou Jean Dupont">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Type</label>
+              <select class="form-control form-select" id="fType">
+                <option value="entreprise">Entreprise</option>
+                <option value="particulier">Particulier</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email *</label>
+              <input type="email" class="form-control" id="fEmail" placeholder="contact@exemple.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Téléphone</label>
+              <input type="text" class="form-control" id="fTelephone" placeholder="01 XX XX XX XX">
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label class="form-label">Adresse</label>
+              <input type="text" class="form-control" id="fAdresse" placeholder="Adresse complète">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal()">Annuler</button>
+        <button class="btn btn-orange" onclick="saveClient()">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HISTORIQUE -->
+  <div class="modal-overlay" id="histModal">
+    <div class="modal-box" style="max-width:600px">
+      <div class="modal-header">
+        <div class="modal-title" id="histModalTitle">Historique des interventions</div>
+        <button class="modal-close" onclick="closeHistModal()">✕</button>
+      </div>
+      <div class="modal-body" id="histContent"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeHistModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DELETE -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal-box" style="max-width:400px">
+      <div class="modal-header">
+        <div class="modal-title">Confirmer la suppression</div>
+        <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert" id="deleteAlert"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeDeleteModal()">Annuler</button>
+        <button class="btn btn-danger" id="deleteConfirmBtn" onclick="confirmDelete()">🗑 Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="clients.js"></script>
+  <script>
+    requireAuth();
+    document.getElementById('sidebar').innerHTML = renderSidebar('clients');
+    document.getElementById('topbar').innerHTML = renderTopbar('Clients');
+
+    let deleteId = null;
+
+    function getClients() { return Store.get('clients') || []; }
+    function getInterventions() { return Store.get('interventions') || []; }
+
+    function renderTable() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const filterType = document.getElementById('filterType').value;
+
+      let items = getClients().filter(c => {
+        const matchSearch = !search || c.nom.toLowerCase().includes(search) || c.email.toLowerCase().includes(search);
+        const matchType = !filterType || c.type === filterType;
+        return matchSearch && matchType;
+      });
+
+      const inters = getInterventions();
+      const tbody = document.getElementById('clientTable');
+      document.getElementById('emptyState').style.display = items.length === 0 ? 'block' : 'none';
+
+      tbody.innerHTML = items.map(c => {
+        const cInters = inters.filter(i => i.clientId === c.id);
+        const typeColor = c.type === 'entreprise' ? { bg: 'var(--blue-pale)', color: 'var(--blue-mid)' } : { bg: 'var(--orange-light)', color: 'var(--orange-dark)' };
+        const typeIcon = c.type === 'entreprise' ? '🏢' : '👤';
+        const initials = c.nom.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+        return `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="avatar" style="background:var(--blue-mid);font-size:12px">${initials}</div>
+                <span style="font-weight:600">${c.nom}</span>
+              </div>
+            </td>
+            <td>
+              <span style="background:${typeColor.bg};color:${typeColor.color};padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700">
+                ${typeIcon} ${c.type}
+              </span>
+            </td>
+            <td style="font-size:13px">📧 ${c.email}</td>
+            <td style="font-size:13px">📞 ${c.telephone}</td>
+            <td style="font-size:12px;color:#64748b">📍 ${c.adresse}</td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="openHistModal(${c.id})" style="white-space:nowrap">
+                📋 ${cInters.length} intervention(s)
+              </button>
+            </td>
+            <td>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-outline btn-sm" onclick="editClient(${c.id})">✏️</button>
+                <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none" onclick="promptDelete(${c.id},'${c.nom.replace(/'/g,"\\'")}')">🗑</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openModal() {
+      document.getElementById('editId').value = '';
+      document.getElementById('clientForm').reset();
+      document.getElementById('modalTitle').textContent = 'Nouveau client';
+      document.getElementById('modal').classList.add('show');
+    }
+
+    function editClient(id) {
+      const c = getClients().find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('editId').value = id;
+      document.getElementById('fNom').value = c.nom;
+      document.getElementById('fType').value = c.type;
+      document.getElementById('fEmail').value = c.email;
+      document.getElementById('fTelephone').value = c.telephone;
+      document.getElementById('fAdresse').value = c.adresse;
+      document.getElementById('modalTitle').textContent = 'Modifier le client';
+      document.getElementById('modal').classList.add('show');
+    }
+
+    function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+    function saveClient() {
+      const nom = document.getElementById('fNom').value.trim();
+      const email = document.getElementById('fEmail').value.trim();
+      if (!nom || !email) { toast('Champs requis manquants', 'error'); return; }
+
+      const clients = getClients();
+      const editId = parseInt(document.getElementById('editId').value);
+
+      const data = {
+        nom, email,
+        type: document.getElementById('fType').value,
+        telephone: document.getElementById('fTelephone').value.trim(),
+        adresse: document.getElementById('fAdresse').value.trim()
+      };
+
+      if (editId) {
+        const idx = clients.findIndex(c => c.id === editId);
+        clients[idx] = { ...clients[idx], ...data };
+        toast('Client mis à jour ✓');
+      } else {
+        data.id = nextId('clients');
+        clients.push(data);
+        toast('Client ajouté ✓');
+      }
+
+      Store.set('clients', clients);
+      closeModal();
+      renderTable();
+    }
+
+    function openHistModal(id) {
+      const c = getClients().find(x => x.id === id);
+      if (!c) return;
+      const inters = getInterventions().filter(i => i.clientId === id);
+      document.getElementById('histModalTitle').textContent = `Historique — ${c.nom}`;
+      document.getElementById('histContent').innerHTML = inters.length === 0 ?
+        '<p style="color:#94a3b8;text-align:center;padding:20px">Aucune intervention pour ce client</p>' :
+        inters.map(i => `
+          <div style="padding:14px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div style="font-weight:700;color:var(--blue-dark)">${i.titre}</div>
+                <div style="font-size:12px;color:#64748b;margin-top:4px">${formatDate(i.date)} · Technicien: ${getTechnicienName(i.technicienId)}</div>
+                ${i.description ? `<div style="font-size:13px;color:#64748b;margin-top:6px">${i.description}</div>` : ''}
+                ${i.rapport ? `<div style="margin-top:8px;padding:8px;background:var(--blue-pale);border-radius:6px;font-size:12px;color:var(--blue-mid)">📋 Rapport: ${i.rapport}</div>` : ''}
+              </div>
+              <div style="margin-left:12px;flex-shrink:0">${statutBadge(i.statut)}</div>
+            </div>
+          </div>
+        `).join('');
+      document.getElementById('histModal').classList.add('show');
+    }
+
+    function closeHistModal() { document.getElementById('histModal').classList.remove('show'); }
+
+    function promptDelete(id, name) {
+      const hasInters = getInterventions().some(i => i.clientId === id);
+      deleteId = id;
+      const alert = document.getElementById('deleteAlert');
+      const btn = document.getElementById('deleteConfirmBtn');
+      if (hasInters) {
+        alert.className = 'alert alert-warning';
+        alert.innerHTML = `⚠️ <strong>${name}</strong> possède des interventions associées. Suppression impossible.`;
+        btn.disabled = true; btn.style.opacity = '0.5';
+      } else {
+        alert.className = 'alert alert-danger';
+        alert.innerHTML = `⚠️ Voulez-vous vraiment supprimer <strong>${name}</strong> ? Cette action est irréversible.`;
+        btn.disabled = false; btn.style.opacity = '1';
+      }
+      document.getElementById('deleteModal').classList.add('show');
+    }
+
+    function closeDeleteModal() { document.getElementById('deleteModal').classList.remove('show'); deleteId = null; }
+
+    function confirmDelete() {
+      if (!deleteId) return;
+      Store.set('clients', getClients().filter(c => c.id !== deleteId));
+      closeDeleteModal();
+      renderTable();
+      toast('Client supprimé', 'info');
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IJEKI-AI SARL — Rapports</title>
+  <link rel="icon" type="image/png" href="assets/images/logo_light.png">
+  <link rel="stylesheet" href="rapports.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <div class="sidebar" id="sidebar"></div>
+
+  <div class="main-content">
+    <div class="topbar" id="topbar"></div>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h2>Rapports & Statistiques</h2>
+          <p>Analysez les performances et tendances de vos interventions</p>
+        </div>
+        <button class="btn btn-outline" onclick="window.print()">🖨 Imprimer</button>
+      </div>
+
+
+      <!-- Liens de navigation rapide -->
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+        <a href="tableau de bord.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dbeafe';this.style.color='#1e4fa0'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">📊 Tableau de bord</a>
+        <a href="intrvetions.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dcfce7';this.style.color='#16a34a'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">interventions</a>
+        <a href="techniciens.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dcfce7';this.style.color='#16a34a'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">👷 Techniciens</a>
+        <a href="clients.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#fed7aa';this.style.color='#c2560f'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">🏢 Clients</a>
+        <a href="rapports.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dbeafe';this.style.color='#1e40af'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">📈 Rapports</a>
+        <a href="paramètre.html" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#dcfce7';this.style.color='#16a34a'" onmouseout="this.style.background='#f1f5f9';this.style.color='#64748b'">paramètre</a> 
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('overview', this)">Vue d'ensemble</button>
+        <button class="tab-btn" onclick="switchTab('byMonth', this)">Par mois</button>
+        <button class="tab-btn" onclick="switchTab('byTech', this)">Par technicien</button>
+        <button class="tab-btn" onclick="switchTab('byClient', this)">Par client</button>
+      </div>
+
+      <!-- TAB: OVERVIEW -->
+      <div class="tab-panel active" id="tab-overview">
+        <div class="grid-cols-4" style="margin-bottom:20px" id="globalStats"></div>
+        <div class="grid-half">
+          <div class="card">
+            <div class="card-header"><span class="card-title">📊 Statuts des interventions</span></div>
+            <div class="card-body"><div class="chart-container" style="height:250px"><canvas id="chartStatut"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">🎯 Priorités</span></div>
+            <div class="card-body"><div class="chart-container" style="height:250px"><canvas id="chartPriorite"></canvas></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <div class="card-header"><span class="card-title">📈 Taux de completion mensuel</span></div>
+          <div class="card-body"><div class="chart-container" style="height:220px"><canvas id="chartCompletion"></canvas></div></div>
+        </div>
+      </div>
+
+      <!-- TAB: BY MONTH -->
+      <div class="tab-panel" id="tab-byMonth">
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header">
+            <span class="card-title">📅 Interventions par mois</span>
+          </div>
+          <div class="card-body"><div class="chart-container" style="height:280px"><canvas id="chartByMonth"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">📋 Tableau mensuel détaillé</span></div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr><th>Mois</th><th>Total</th><th>En attente</th><th>En cours</th><th>Terminées</th><th>Annulées</th><th>Taux completion</th></tr>
+              </thead>
+              <tbody id="monthlyTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: BY TECH -->
+      <div class="tab-panel" id="tab-byTech">
+        <div class="grid-half" style="margin-bottom:20px">
+          <div class="card">
+            <div class="card-header"><span class="card-title">👷 Répartition par technicien</span></div>
+            <div class="card-body"><div class="chart-container" style="height:280px"><canvas id="chartByTech"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">⭐ Performance techniciens</span></div>
+            <div class="card-body" id="techPerformance"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">📋 Détail par technicien</span></div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr><th>Technicien</th><th>Spécialité</th><th>Total</th><th>En cours</th><th>Terminées</th><th>Taux</th></tr>
+              </thead>
+              <tbody id="techTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: BY CLIENT -->
+      <div class="tab-panel" id="tab-byClient">
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header"><span class="card-title">🏢 Top clients par nombre d'interventions</span></div>
+          <div class="card-body"><div class="chart-container" style="height:240px"><canvas id="chartByClient"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">📋 Détail par client</span></div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr><th>Client</th><th>Type</th><th>Total interventions</th><th>En cours</th><th>Terminées</th></tr>
+              </thead>
+              <tbody id="clientTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="rapports.js"></script>
+  <script>
+    requireAuth();
+    document.getElementById('sidebar').innerHTML = renderSidebar('rapports');
+    document.getElementById('topbar').innerHTML = renderTopbar('Rapports');
+
+    const interventions = Store.get('interventions') || [];
+    const techniciens = Store.get('techniciens') || [];
+    const clients = Store.get('clients') || [];
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
+    }
+
+    // OVERVIEW
+    const total = interventions.length;
+    const done = interventions.filter(i => i.statut === 'terminée').length;
+    const enCours = interventions.filter(i => i.statut === 'en cours').length;
+    const rate = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    document.getElementById('globalStats').innerHTML = `
+      <div class="stat-card stat-blue">
+        <div class="stat-icon">🔧</div>
+        <div class="stat-value">${total}</div>
+        <div class="stat-label">Total interventions</div>
+      </div>
+      <div class="stat-card stat-green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">${done}</div>
+        <div class="stat-label">Terminées</div>
+      </div>
+      <div class="stat-card stat-orange">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">${enCours}</div>
+        <div class="stat-label">En cours</div>
+      </div>
+      <div class="stat-card stat-purple">
+        <div class="stat-icon">📊</div>
+        <div class="stat-value">${rate}%</div>
+        <div class="stat-label">Taux de completion</div>
+      </div>
+    `;
+
+    // Statut chart
+    const statutCount = ['en attente', 'en cours', 'terminée', 'annulée'].map(s => interventions.filter(i => i.statut === s).length);
+    new Chart(document.getElementById('chartStatut'), {
+      type: 'pie',
+      data: {
+        labels: ['En attente', 'En cours', 'Terminée', 'Annulée'],
+        datasets: [{ data: statutCount, backgroundColor: ['#fef08a', '#93c5fd', '#86efac', '#fca5a5'], borderWidth: 2, borderColor: '#fff' }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'DM Sans' } } } } }
+    });
+
+    const prioCount = ['haute', 'normale', 'basse'].map(p => interventions.filter(i => i.priorite === p).length);
+    new Chart(document.getElementById('chartPriorite'), {
+      type: 'pie',
+      data: {
+        labels: ['Haute', 'Normale', 'Basse'],
+        datasets: [{ data: prioCount, backgroundColor: ['#fca5a5', '#93c5fd', '#86efac'], borderWidth: 2, borderColor: '#fff' }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'DM Sans' } } } } }
+    });
+
+    // Completion per month
+    const months = [];
+    const completionData = [];
+    const totalMonthData = [];
+    const now = new Date();
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      months.push(d.toLocaleDateString('fr-FR', { month: 'short' }));
+      const mInters = interventions.filter(inter => {
+        const id = new Date(inter.date);
+        return id.getMonth() === d.getMonth() && id.getFullYear() === d.getFullYear();
+      });
+      const mDone = mInters.filter(x => x.statut === 'terminée').length;
+      totalMonthData.push(mInters.length);
+      completionData.push(mInters.length > 0 ? Math.round((mDone / mInters.length) * 100) : 0);
+    }
+
+    new Chart(document.getElementById('chartCompletion'), {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: [{
+          label: 'Taux completion (%)',
+          data: completionData,
+          borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,0.1)',
+          fill: true, tension: 0.4, borderWidth: 2, pointBackgroundColor: '#f97316'
+        }, {
+          label: 'Total interventions',
+          data: totalMonthData,
+          borderColor: '#1e4fa0', backgroundColor: 'transparent',
+          tension: 0.4, borderWidth: 2, borderDash: [5, 5], pointBackgroundColor: '#1e4fa0'
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { font: { family: 'DM Sans' } } } },
+        scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+      }
+    });
+
+    // MONTHLY TABLE
+    const monthRows = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const mInters = interventions.filter(inter => {
+        const id = new Date(inter.date);
+        return id.getMonth() === d.getMonth() && id.getFullYear() === d.getFullYear();
+      });
+      const mDone = mInters.filter(x => x.statut === 'terminée').length;
+      const rate = mInters.length > 0 ? Math.round((mDone / mInters.length) * 100) : 0;
+      monthRows.push({ label: d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), total: mInters.length, pending: mInters.filter(x => x.statut === 'en attente').length, active: mInters.filter(x => x.statut === 'en cours').length, done: mDone, cancelled: mInters.filter(x => x.statut === 'annulée').length, rate });
+    }
+
+    document.getElementById('monthlyTable').innerHTML = monthRows.map(r => `
+      <tr>
+        <td style="font-weight:600">${r.label}</td>
+        <td><strong>${r.total}</strong></td>
+        <td>${r.pending}</td>
+        <td>${r.active}</td>
+        <td style="color:#16a34a">${r.done}</td>
+        <td style="color:#dc2626">${r.cancelled}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="progress-bar" style="width:80px">
+              <div class="progress-fill ${r.rate > 50 ? '' : 'orange'}" style="width:${r.rate}%"></div>
+            </div>
+            <span style="font-size:12px;font-weight:600">${r.rate}%</span>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    // BY MONTH CHART
+    new Chart(document.getElementById('chartByMonth'), {
+      type: 'bar',
+      data: {
+        labels: months,
+        datasets: [
+          { label: 'Terminées', data: monthRows.map(r => r.done), backgroundColor: '#86efac', borderRadius: 4 },
+          { label: 'En cours', data: monthRows.map(r => r.active), backgroundColor: '#93c5fd', borderRadius: 4 },
+          { label: 'En attente', data: monthRows.map(r => r.pending), backgroundColor: '#fef08a', borderRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { font: { family: 'DM Sans' } } } },
+        scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, grid: { color: '#f1f5f9' }, beginAtZero: true } }
+      }
+    });
+
+    // BY TECH
+    const techData = techniciens.map(t => ({
+      ...t,
+      total: interventions.filter(i => i.technicienId === t.id).length,
+      done: interventions.filter(i => i.technicienId === t.id && i.statut === 'terminée').length,
+      active: interventions.filter(i => i.technicienId === t.id && i.statut === 'en cours').length
+    }));
+
+    new Chart(document.getElementById('chartByTech'), {
+      type: 'bar',
+      data: {
+        labels: techData.map(t => t.nom.split(' ')[0]),
+        datasets: [
+          { label: 'Terminées', data: techData.map(t => t.done), backgroundColor: '#1e4fa0', borderRadius: 5 },
+          { label: 'En cours', data: techData.map(t => t.active), backgroundColor: '#f97316', borderRadius: 5 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { font: { family: 'DM Sans' } } } },
+        scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#f1f5f9' } } }
+      }
+    });
+
+    document.getElementById('techPerformance').innerHTML = techData.map(t => {
+      const rate = t.total > 0 ? Math.round((t.done / t.total) * 100) : 0;
+      return `
+        <div style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-weight:600;font-size:13px">${t.nom}</span>
+            <span style="font-size:12px;font-weight:700;color:var(--blue-mid)">${rate}%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${rate}%"></div></div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:4px">${t.done}/${t.total} terminées</div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('techTable').innerHTML = techData.map(t => {
+      const rate = t.total > 0 ? Math.round((t.done / t.total) * 100) : 0;
+      return `
+        <tr>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="background:var(--blue-mid);font-size:11px">${t.avatar}</div>${t.nom}</div></td>
+          <td><span style="background:var(--orange-light);color:var(--orange-dark);padding:3px 8px;border-radius:20px;font-size:11px">${t.specialite}</span></td>
+          <td><strong>${t.total}</strong></td>
+          <td>${t.active}</td>
+          <td style="color:#16a34a">${t.done}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px">
+              <div class="progress-bar" style="width:60px"><div class="progress-fill" style="width:${rate}%"></div></div>
+              <span style="font-size:12px;font-weight:600">${rate}%</span>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    // BY CLIENT
+    const clientData = clients.map(c => ({
+      ...c,
+      total: interventions.filter(i => i.clientId === c.id).length,
+      done: interventions.filter(i => i.clientId === c.id && i.statut === 'terminée').length,
+      active: interventions.filter(i => i.clientId === c.id && i.statut === 'en cours').length
+    })).sort((a, b) => b.total - a.total);
+
+    new Chart(document.getElementById('chartByClient'), {
+      type: 'bar',
+      data: {
+        labels: clientData.map(c => c.nom.split(' ').slice(0, 2).join(' ')),
+        datasets: [{
+          label: 'Interventions',
+          data: clientData.map(c => c.total),
+          backgroundColor: clientData.map((_, i) => i % 2 === 0 ? 'rgba(30,79,160,0.7)' : 'rgba(249,115,22,0.7)'),
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+      }
+    });
+
+    document.getElementById('clientTable').innerHTML = clientData.map(c => `
+      <tr>
+        <td style="font-weight:600">${c.nom}</td>
+        <td><span style="background:${c.type === 'entreprise' ? 'var(--blue-pale)' : 'var(--orange-light)'};color:${c.type === 'entreprise' ? 'var(--blue-mid)' : 'var(--orange-dark)'};padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700">${c.type === 'entreprise' ? '🏢' : '👤'} ${c.type}</span></td>
+        <td><strong>${c.total}</strong></td>
+        <td>${c.active}</td>
+        <td style="color:#16a34a">${c.done}</td>
+      </tr>
+    `).join('');
+  </script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IJEKI-AI SARL — Tableau de bord</title>
+  <link rel="icon" type="image/png" href="assets/images/logo_light.png">
+  <link rel="stylesheet" href="tableau de bord.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar"></div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar" id="topbar"></div>
+
+    <div class="page-content">
+
+      <!-- STATS -->
+      <div class="grid-cols-4 fade-in" id="statsGrid"></div>
+
+      <div class="grid-half mt-3" style="margin-top:20px">
+        <!-- CHART interventions par mois -->
+        <div class="card fade-in-1">
+          <div class="card-header">
+            <span class="card-title">📊 Interventions par mois</span>
+            <select class="form-control form-select" style="width:auto;padding:6px 28px 6px 10px;font-size:12px" id="chartPeriod" onchange="updateChart()">
+              <option value="6">6 derniers mois</option>
+              <option value="12">12 derniers mois</option>
+            </select>
+          </div>
+          <div class="card-body">
+            <div class="chart-container" style="height:240px">
+              <canvas id="chartMois"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHART par technicien -->
+        <div class="card fade-in-1">
+          <div class="card-header">
+            <span class="card-title">👷 Intervention par technicien</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-container" style="height:240px">
+              <canvas id="chartTech"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-half" style="margin-top:20px">
+        <!-- DERNIÈRES INTERVENTIONS -->
+        <div class="card fade-in-2">
+          <div class="card-header">
+            <span class="card-title">🔧 Dernières interventions</span>
+            <a href="interventions.html" class="btn btn-outline btn-sm">Voir tout</a>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Titre</th>
+                  <th>Statut</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="recentInterventions"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ACTIVITÉ RÉCENTE -->
+        <div class="card fade-in-2">
+          <div class="card-header">
+            <span class="card-title">⚡ Activité récente</span>
+          </div>
+          <div class="card-body">
+            <div class="timeline" id="activityTimeline"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TECHNICIENS STATUT -->
+      <div class="card fade-in-3" style="margin-top:20px">
+        <div class="card-header">
+          <span class="card-title">👷 Disponibilité des techniciens</span>
+          <a href="techniciens.html" class="btn btn-outline btn-sm">Gérer</a>
+        </div>
+        <div class="card-body">
+          <div id="techStatus" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="tableau de bord.js"></script>
+  <script>
+    const user = requireAuth();
+    if (!user) throw new Error();
+
+    document.getElementById('sidebar').innerHTML = renderSidebar('tableau de bord');
+    document.getElementById('topbar').innerHTML = renderTopbar('Tableau de bord');
+
+    const interventions = Store.get('interventions') || [];
+    const techniciens = Store.get('techniciens') || [];
+    const clients  = Store.get('clients') || [];
+
+    const total = interventions.length;
+    const enCours = interventions.filter(i => i.statut === 'en cours').length;
+    const terminees = interventions.filter(i => i.statut === 'terminée').length;
+    const enAttente = interventions.filter(i => i.statut === 'en attente').length;
+
+    // STATS — cartes cliquables avec liens vers les pages correspondantes
+    document.getElementById('statsGrid').innerHTML = `
+      <a href="interventions.html" class="stat-card stat-blue fade-in" style="text-decoration:none;cursor:pointer;">
+        <div class="stat-icon">🔧</div>
+        <div class="stat-value">${total}</div>
+        <div class="stat-label">Total interventions</div>
+        <div class="stat-change up">↑ +3 ce mois · Voir tout →</div>
+      </a>
+      <a href="interventions.html" class="stat-card stat-orange fade-in-1" style="text-decoration:none;cursor:pointer;">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">${enCours}</div>
+        <div class="stat-label">En cours</div>
+        <div class="stat-change">🔄 Voir les actives →</div>
+      </a>
+      <a href="rapports.html" class="stat-card stat-green fade-in-2" style="text-decoration:none;cursor:pointer;">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">${terminees}</div>
+        <div class="stat-label">Terminées</div>
+        <div class="stat-change up">↑ Voir les rapports →</div>
+      </a>
+      <a href="techniciens.html" class="stat-card stat-purple fade-in-3" style="text-decoration:none;cursor:pointer;">
+        <div class="stat-icon">👷</div>
+        <div class="stat-value">${techniciens.length}</div>
+        <div class="stat-label">Techniciens actifs</div>
+        <div class="stat-change"><a href="clients.html" style="color:inherit;">${clients.length} clients →</a></div>
+      </a>
+    `;
+
+    // RECENT INTERVENTIONS — lignes cliquables vers la page interventions
+    const recent = [...interventions].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+    document.getElementById('recentIntervention').innerHTML = recent.map(i => `
+      <tr style="cursor:pointer;" onclick="window.location.href='interventions.html'">
+        <td>
+          <span style="font-weight:600">${i.titre}</span><br>
+          <a href="clients.html" style="font-size:12px;color:#94a3b8;text-decoration:none;" onclick="event.stopPropagation()">
+            🏢 ${getClientName(i.clientId)}
+          </a>
+        </td>
+        <td>${statutBadge(i.statut)}</td>
+        <td style="font-size:13px;color:#64748b">${formatDate(i.date)}</td>
+      </tr>
+    `).join('');
+
+    // ACTIVITY TIMELINE — avec liens
+    const activities = [
+      { type:'orange', title:'Intervention assignée', desc:'Panne tableau électrique → Karim Benali', time:'Il y a 5 min', href:'interventions.html' },
+      { type:'green',  title:'Intervention terminée', desc:"Fuite d'eau → Sophie Leroy",             time:'Il y a 1h',   href:'interventions.html' },
+      { type:'blue',   title:'Nouveau client ajouté', desc:'Société XYZ enregistrée',                time:'Il y a 3h',   href:'clients.html'       },
+      { type:'orange', title:'Rapport disponible',    desc:'Rapport mensuel de janvier',             time:'Hier',        href:'rapports.html'      }
+    ];
+    document.getElementById('activityTimeline').innerHTML = activities.map(a => `
+      <div class="timeline-item">
+        <div class="timeline-dot ${a.type==='green'?'green':a.type==='orange'?'orange':''}"></div>
+        <div class="timeline-content">
+          <a href="${a.href}" style="text-decoration:none;color:inherit;">
+            <div class="tl-title" style="color:var(--blue-dark);">${a.title} <span style="font-size:11px;color:var(--orange);">→</span></div>
+          </a>
+          <div class="tl-desc">${a.desc}</div>
+          <div class="tl-time">${a.time}</div>
+        </div>
+      </div>`).join('');
+
+    // TECH STATUS — cartes cliquables vers techniciens
+    const statusColors = { 'disponible':'#16a34a', 'en mission':'#f97316', 'congé':'#94a3b8' };
+    const statusBg     = { 'disponible':'#dcfce7',  'en mission':'#fed7aa',  'congé':'#f1f5f9'  };
+    document.getElementById('techStatus').innerHTML = techniciens.map(t => {
+      const tInter = interventions.filter(i => i.technicienId===t.id && i.statut==='en cours').length;
+      return `
+        <a href="techniciens.html" style="text-decoration:none;display:block;
+           background:${statusBg[t.statut]||'#f8fafc'};border-radius:12px;padding:16px;
+           border:1px solid ${statusColors[t.statut]||'#e2e8f0'}30;
+           transition:box-shadow .2s,transform .2s;"
+           onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,.1)';this.style.transform='translateY(-2px)'"
+           onmouseout="this.style.boxShadow='none';this.style.transform='none'">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div class="avatar" style="background:var(--blue-mid);">${t.avatar}</div>
+            <div>
+              <div style="font-weight:600;font-size:13px;color:var(--blue-dark);">${t.nom}</div>
+              <div style="font-size:11px;color:#64748b;">${t.specialite}</div>
+            </div>
+            <div style="margin-left:auto;background:${statusColors[t.statut]||'#94a3b8'};color:white;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;">${t.statut}</div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${t.statut==='en mission'?'orange':''}" style="width:${tInter>0?'70':t.statut==='disponible'?'15':'50'}%;"></div>
+          </div>
+          <div style="font-size:11px;color:#64748b;margin-top:6px;">${tInter} intervention(s) active(s) →</div>
+        </a>`;
+    }).join('');
+
+    // CHARTS
+    function updateChart() {
+      const period = parseInt(document.getElementById('chartPeriod').value);
+      const labels = [];
+      const data = [];
+      const now = new Date();
+      for (let i = period - 1; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        labels.push(d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }));
+        const count = interventions.filter(inter => {
+          const id = new Date(inter.date);
+          return id.getMonth() === d.getMonth() && id.getFullYear() === d.getFullYear();
+        }).length;
+        data.push(count + Math.floor(Math.random() * 3));
+      }
+
+      if (window.chartMoisInstance) window.chartMoisInstance.destroy();
+      window.chartMoisInstance = new Chart(document.getElementById('chartMois'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Interventions',
+            data,
+            backgroundColor: 'rgba(30,79,160,0.15)',
+            borderColor: '#1e4fa0',
+            borderWidth: 2,
+            borderRadius: 6,
+            hoverBackgroundColor: 'rgba(249,115,22,0.2)',
+            hoverBorderColor: '#f97316'
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { family: 'DM Sans' } } },
+            x: { grid: { display: false }, ticks: { font: { family: 'DM Sans' } } }
+          }
+        }
+      });
+    }
+
+    updateChart();
+
+    // CHART technicien
+    const techNames = techniciens.map(t => t.nom.split(' ')[0]);
+    const techData = techniciens.map(t => interventions.filter(i => i.technicienId === t.id).length);
+
+    new Chart(document.getElementById('chartTech'), {
+      type: 'doughnut',
+      data: {
+        labels: techNames,
+        datasets: [{
+          data: techData,
+          backgroundColor: ['#1e4fa0', '#f97316', '#2d6fd4', '#fed7aa'],
+          borderWidth: 2, borderColor: '#fff'
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { font: { family: 'DM Sans', size: 12 }, padding: 16 }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
